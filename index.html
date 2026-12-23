@@ -103,12 +103,17 @@
     }
     function fit() {
       var box = document.querySelector('.iframe-container'), h = window.innerHeight;
-      if (navigator.standalone === true) {
+      var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var app = navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches;
+      if (ios && app) {
+        /* iOS Home Screen + status bar black-translucent: viewport pendek sebanyak status bar
+           (jalur hitam di bawah). Guna tinggi skrin penuh. */
         var land = window.matchMedia('(orientation: landscape)').matches;
         var sh = land ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
-        if (sh > h) h = sh;
+        if (sh > h + 1) h = sh;                 /* tinggi skrin penuh */
       }
       box.style.setProperty('--vh', h + 'px');
+      document.documentElement.style.height = document.body.style.height = h + 'px';
       if (peer) try { peer.src.postMessage({ app: 'maqna-inv', op: 'insets', value: insets() }, peer.origin); } catch (err) {}
     }
     fit();
